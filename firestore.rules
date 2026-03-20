@@ -1,0 +1,81 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: bookings
+// Document ID: auto-generated
+// Fields:
+//   - customerName: string (required)
+//   - phoneNumber: string (required)
+//   - gender: string (Male/Female)
+//   - address: string (required)
+//   - city: string (required)
+//   - serviceType: string (required)
+//   - duration: string (required)
+//   - bookingTime: string (required)
+//   - therapistGenderPreference: string (Male/Female/Any)
+//   - notes: string
+//   - totalPrice: number (required)
+//   - status: string (Pending/Assigned/Completed/Cancelled)
+//   - assignedTherapistId: string
+//   - createdAt: timestamp (required)
+//
+// Collection: therapists
+// Document ID: auto-generated
+// Fields:
+//   - name: string (required)
+//   - gender: string (Male/Female)
+//   - areas: list (required)
+//   - isAvailable: boolean (required)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "bitofjoy13@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Booking Validation
+    function isValidBooking(data) {
+      return data.customerName is string && data.customerName.size() > 0 && data.customerName.size() < 100 &&
+             data.phoneNumber is string && data.phoneNumber.size() > 0 && data.phoneNumber.size() < 20 &&
+             data.address is string && data.address.size() > 0 && data.address.size() < 500 &&
+             data.totalPrice is number && data.totalPrice >= 0 &&
+             data.status in ['Pending', 'Assigned', 'Completed', 'Cancelled'];
+    }
+
+    match /bookings/{bookingId} {
+      // Customers can create bookings
+      allow create: if isValidBooking(request.resource.data);
+      
+      // Only admins can read all bookings or update them (assign therapists)
+      allow read, update, delete: if isAdmin();
+      
+      // Allow customers to read their own booking if we had a userId field, 
+      // but for this simple version, we'll stick to admin-only management.
+    }
+
+    match /therapists/{therapistId} {
+      // Only admins can manage therapists
+      allow read, write: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isAdmin();
+    }
+  }
+}

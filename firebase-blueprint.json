@@ -1,0 +1,48 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "A customer's request for a massage service.",
+      "type": "object",
+      "properties": {
+        "customerName": { "type": "string", "description": "Full name of the customer" },
+        "phoneNumber": { "type": "string", "description": "Phone number of the customer" },
+        "gender": { "type": "string", "enum": ["Male", "Female"], "description": "Gender of the customer" },
+        "address": { "type": "string", "description": "Full address for home service" },
+        "city": { "type": "string", "description": "City of the customer" },
+        "serviceType": { "type": "string", "description": "Type of service selected (e.g., Tradisional, Sport)" },
+        "duration": { "type": "string", "description": "Duration of the service" },
+        "bookingTime": { "type": "string", "description": "Requested date and time for the service" },
+        "therapistGenderPreference": { "type": "string", "enum": ["Male", "Female", "Any"], "description": "Preferred gender of the therapist" },
+        "notes": { "type": "string", "description": "Additional notes or requests" },
+        "totalPrice": { "type": "number", "description": "Total price calculated for the service" },
+        "status": { "type": "string", "enum": ["Pending", "Assigned", "Completed", "Cancelled"], "description": "Current status of the booking" },
+        "assignedTherapistId": { "type": "string", "description": "ID of the therapist assigned to this booking" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the booking was created" }
+      },
+      "required": ["customerName", "phoneNumber", "address", "serviceType", "duration", "bookingTime", "totalPrice", "status", "createdAt"]
+    },
+    "Therapist": {
+      "title": "Therapist",
+      "description": "A massage therapist working for the service.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the therapist" },
+        "gender": { "type": "string", "enum": ["Male", "Female"], "description": "Gender of the therapist" },
+        "areas": { "type": "array", "items": { "type": "string" }, "description": "Areas or cities covered by the therapist" },
+        "isAvailable": { "type": "boolean", "description": "Whether the therapist is currently available for assignment" }
+      },
+      "required": ["name", "gender", "areas", "isAvailable"]
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Collection of all service bookings."
+    },
+    "/therapists/{therapistId}": {
+      "schema": "Therapist",
+      "description": "Collection of available therapists."
+    }
+  }
+}
