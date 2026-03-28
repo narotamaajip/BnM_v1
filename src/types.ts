@@ -12,6 +12,7 @@ export const SERVICES: Service[] = [
   { id: 'sport-60', name: 'Sport Massage', duration: '60 Menit', price: 195000, category: 'Sport' },
   { id: 'bekam-60', name: 'Bekam + Massage', duration: '60 Menit', price: 180000, category: 'Bekam' },
   { id: 'kop', name: 'Kop (Add-on)', duration: '-', price: 40000, category: 'Add-on' },
+  { id: 'kerok', name: 'Kerok (Add-on)', duration: '-', price: 40000, category: 'Add-on' },
 ];
 
 export interface Booking {
@@ -28,6 +29,7 @@ export interface Booking {
   notes: string;
   totalPrice: number;
   status: 'Pending' | 'Assigned' | 'Completed' | 'Cancelled';
+  paymentStatus?: 'Unpaid' | 'Paid';
   assignedTherapistId?: string;
   createdAt: any;
 }

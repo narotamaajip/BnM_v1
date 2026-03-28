@@ -17,17 +17,35 @@ import {
   Filter
 } from 'lucide-react';
 
-export const AdminDashboard: React.FC = () => {
+interface AdminProps {
+  isDummy?: boolean;
+}
+
+export const AdminDashboard: React.FC<AdminProps> = ({ isDummy }) => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [therapists, setTherapists] = useState<Therapist[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'All' | 'Pending' | 'Assigned' | 'Completed'>('All');
 
   useEffect(() => {
+    if (isDummy) {
+      setBookings([{
+        id: 'dummy-1', customerName: 'Budi Santoso', phoneNumber: '08123456789', gender: 'Male', address: 'Jl. Sudirman No 1', city: 'Jakarta', serviceType: 'Sport Massage', duration: '60 Menit', totalPrice: 195000, status: 'Pending', bookingTime: new Date().toISOString(), therapistGenderPreference: 'Any', notes: 'Focus on lower back', createdAt: new Date()
+      }, {
+        id: 'dummy-2', customerName: 'Siti Aminah', phoneNumber: '08987654321', gender: 'Female', address: 'Jl. Thamrin 45', city: 'Jakarta', serviceType: 'Traditional Massage', duration: '90 Menit', totalPrice: 180000, status: 'Assigned', assignedTherapistId: 't-1', bookingTime: new Date().toISOString(), therapistGenderPreference: 'Female', notes: '', createdAt: new Date()
+      }]);
+      setTherapists([{ id: 't-1', name: 'Dr. Ahmad', gender: 'Male', areas: ['Jakarta'], isAvailable: true }]);
+      setLoading(false);
+      return;
+    }
+
     const bQuery = query(collection(db, 'bookings'), orderBy('createdAt', 'desc'));
     const unsubscribeBookings = onSnapshot(bQuery, (snapshot) => {
       const bData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Booking));
       setBookings(bData);
+      setLoading(false);
+    }, (error) => {
+      console.error("Firestore Bookings Error:", error);
       setLoading(false);
     });
 
@@ -58,7 +76,7 @@ export const AdminDashboard: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-700"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
       </div>
     );
   }
@@ -68,7 +86,7 @@ export const AdminDashboard: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-stone-800">Admin Dashboard</h1>
-          <p className="text-stone-500">Manage bookings and assign therapists</p>
+          <p className="text-stone-500 text-sm mt-1">Manage therapists and customer bookings centrally.</p>
         </div>
         <div className="flex items-center gap-2">
           <button 
@@ -83,7 +101,7 @@ export const AdminDashboard: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white p-6 rounded-2xl shadow-sm border border-stone-100">
-          <div className="flex items-center gap-4 text-amber-700 mb-2">
+          <div className="flex items-center gap-4 text-primary mb-2">
             <Calendar size={24} />
             <span className="font-bold uppercase tracking-wider text-xs">Total Bookings</span>
           </div>
@@ -163,7 +181,7 @@ export const AdminDashboard: React.FC = () => {
                     <span className={cn(
                       "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-tighter",
                       booking.status === 'Pending' && "bg-blue-100 text-blue-700",
-                      booking.status === 'Assigned' && "bg-amber-100 text-amber-700",
+                      booking.status === 'Assigned' && "bg-secondary-fixed text-on-secondary-fixed",
                       booking.status === 'Completed' && "bg-green-100 text-green-700",
                       booking.status === 'Cancelled' && "bg-red-100 text-red-700"
                     )}>

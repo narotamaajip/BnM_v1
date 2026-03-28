@@ -54,18 +54,19 @@ service cloud.firestore {
              data.phoneNumber is string && data.phoneNumber.size() > 0 && data.phoneNumber.size() < 20 &&
              data.address is string && data.address.size() > 0 && data.address.size() < 500 &&
              data.totalPrice is number && data.totalPrice >= 0 &&
-             data.status in ['Pending', 'Assigned', 'Completed', 'Cancelled'];
+             data.status in ['Pending', 'Assigned', 'Completed', 'Cancelled'] &&
+             (!('paymentStatus' in data) || data.paymentStatus in ['Unpaid', 'Paid']);
     }
 
     match /bookings/{bookingId} {
       // Customers can create bookings
       allow create: if isValidBooking(request.resource.data);
       
-      // Only admins can read all bookings or update them (assign therapists)
-      allow read, update, delete: if isAdmin();
-      
-      // Allow customers to read their own booking if we had a userId field, 
-      // but for this simple version, we'll stick to admin-only management.
+      // Allow any guest to fetch their specific booking by explicit Document ID
+      allow get: if true;
+
+      // Only admins can list all bookings or update them (assign therapists)
+      allow list, update, delete: if isAdmin();
     }
 
     match /therapists/{therapistId} {
